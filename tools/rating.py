@@ -23,7 +23,16 @@ def experience(won,kills,assists,team_kills,team_towers,team_barracks):
     return 50+50*int(won)+bonus
 
 
+MIN_MATCH_SECONDS = 5 * 60
+
+
+def is_short_match(duration_seconds):
+    return duration_seconds is not None and duration_seconds < MIN_MATCH_SECONDS
+
+
 def eligible(event, team_size=5):
+    if is_short_match(event.get('duration_seconds')):
+        return False
     people=event['players']
     teams={1:team_size,2:team_size}
     return (event.get('roster_valid',True) and event['winner'] in (1,2) and len(people)==2*team_size

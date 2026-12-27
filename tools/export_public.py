@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sqlite3
 from lod_modes import game_mode, replay_index
-from rating import replay
+from rating import is_short_match, replay
 
 MAPS = {'classic':'DotA_v6.85n_RB_Allstars.w3x', 'newyear':'DotA v6.85k Allstars.w3x', 'lod':'DotAv6.85ozLoD.w3x'}
 BOTS = {'ghost','hostclassic','hostnewyear','hostlod'}
@@ -44,6 +44,9 @@ def mode_ladder(label, size, lane, events, histories, people):
     matches = []
     for event_id, match in histories:
         if event_id not in awards:
+            if (match.get('unrated_reason') == 'too-short'
+                    and match.get('lane_mode') == lane and match['team_sizes'] == [size, size]):
+                matches.append(match)
             continue
         rows = [{**row, **awards[event_id][row['name'].casefold()]} for row in match['players']]
         matches.append({**match, 'rated': True, 'players': rows})
@@ -57,7 +60,7 @@ def mode_ladder(label, size, lane, events, histories, people):
     for identity, state in result['players'].items():
         base = people[identity]
         recent = player_matches[identity]
-        last = next((row for _, row in recent if row['hero']), {})
+        last = next((row for _, row in recent if row['hero'] and row['mmr_delta'] is not None), {})
         players.append(dict(name=base['name'], clan=base['clan'], portrait=base['portrait'],
                             appearances=state['rated_games'], result_games=state['rated_games'],
                             all_result_games=state['rated_games'], all_wins=state['wins'],
@@ -150,12 +153,17 @@ def export(sources,display_names=None,hero_catalog=None):
                 final_colours = Counter(r.get('newcolour',r['colour']) for r in stats)
                 if any(n!=1 for n in stats_colours.values()) or any(n!=1 for n in final_colours.values()): continue
                 joined = [(r,s) for r in roster for s in stats if r['colour']==s['colour'] and s.get('newcolour',s['colour']) in COLOURS]
-                if joined: pool['completed_matches'] += 1
-                event=dict(id=f"{profile}:{game['id']:012d}",date=game['datetime'] or '',winner=results[0]['winner'],players=[])
+                duration = game['duration']
+                too_short = is_short_match(duration)
+                if joined and not too_short:
+                    pool['completed_matches'] += 1
+                event=dict(id=f"{profile}:{game['id']:012d}",date=game['datetime'] or '',winner=results[0]['winner'],duration_seconds=duration,players=[])
                 match=dict(id=f"{profile}-{game['id']}",date=game['datetime'] or '',map_profile=profile,
-                           map=MAPS[profile],name=game['gamename'] or '',duration_seconds=game['duration'],
+                           map=MAPS[profile],name=game['gamename'] or '',duration_seconds=duration,
                            winner=results[0]['winner'],team_sizes=[sum(r['team']==t for r in roster) for t in (0,1)],
                            rated=False,replay_url=None,players=[])
+                if too_short:
+                    match['unrated_reason'] = 'too-short'
                 if profile == 'lod':
                     mode = game_mode(game, replays)
                     if mode:
@@ -165,17 +173,18 @@ def export(sources,display_names=None,hero_catalog=None):
                     p = players[r['name'].casefold()]
                     final_colour = s.get('newcolour',s['colour'])
                     team = 1 if final_colour<=5 else 2
-                    p['all_wins'] = (p['all_wins'] or 0) + int(team==results[0]['winner'])
-                    p['all_losses'] = (p['all_losses'] or 0) + int(team!=results[0]['winner'])
-                    p['all_result_games'] += 1
-                    for metric in METRICS:
-                        if s.get(metric) is not None: p['all_'+metric] = (p.get('all_'+metric) or 0)+int(s[metric])
-                    hero_order=(game['datetime'] or '',profile,game['id'])
-                    hero_identity=(poolkey,r['name'].casefold())
-                    if s.get('hero') and hero_order>=hero_seen.get(hero_identity,('','',-1)):
-                        hero_seen[hero_identity]=hero_order
-                        p['last_hero'] = str(s['hero'])[:4]
-                        p['hero_name'] = hero_catalog.get(profile,{}).get(p['last_hero'])
+                    if not too_short:
+                        p['all_wins'] = (p['all_wins'] or 0) + int(team==results[0]['winner'])
+                        p['all_losses'] = (p['all_losses'] or 0) + int(team!=results[0]['winner'])
+                        p['all_result_games'] += 1
+                        for metric in METRICS:
+                            if s.get(metric) is not None: p['all_'+metric] = (p.get('all_'+metric) or 0)+int(s[metric])
+                        hero_order=(game['datetime'] or '',profile,game['id'])
+                        hero_identity=(poolkey,r['name'].casefold())
+                        if s.get('hero') and hero_order>=hero_seen.get(hero_identity,('','',-1)):
+                            hero_seen[hero_identity]=hero_order
+                            p['last_hero'] = str(s['hero'])[:4]
+                            p['hero_name'] = hero_catalog.get(profile,{}).get(p['last_hero'])
                     event['players'].append(dict(name=r['name'],team=team,start_team=r['team']+1,**{m:int(s.get(m) or 0) for m in METRICS}))
                 final_stats={r['name'].casefold():s for r,s in joined}
                 for r in roster:

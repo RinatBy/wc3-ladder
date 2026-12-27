@@ -370,7 +370,16 @@ function inventoryCell(player, mapProfile){
  return cell;
 }
 function detailLink(match,player){const a=node('a',matchDate(match.date));a.href=url({match:match.id,player:player||null});return a;}
-function matchOutcome(match,person){if(!person||![1,2].includes(person.team))return node('span','Нет данных','profile-subtitle');const won=person.team===match.winner;return node('span',won?'Победа':'Поражение',won?'result-win':'result-loss');}
+function matchRatingLabel(match){
+ if(match.unrated_reason==='too-short')return 'Меньше 5 минут';
+ return match.rated?'Рейтинговая игра':'Без изменения рейтинга';
+}
+function matchOutcome(match,person){
+ if(match.unrated_reason==='too-short')return node('span','Не зачтён','profile-subtitle');
+ if(!person||![1,2].includes(person.team))return node('span','Нет данных','profile-subtitle');
+ const won=person.team===match.winner;
+ return node('span',won?'Победа':'Поражение',won?'result-win':'result-loss');
+}
 function profileContent(panel,p){
  const data=rankings.pools?.[pool]||{},matches=recentMatches(data,p.name);
  const heading=node('div',null,'profile-heading');const portrait=node('div',null,'profile-hero');portrait.append(heroPortrait(p));
@@ -382,14 +391,14 @@ function profileContent(panel,p){
  rating.append(profileValues([['Место',format(p.rank)],['MMR',format(p.mmr)],['Опыт',format(p.xp)],['Прогресс уровня',(p.progress??0)+'%'],['Игры',format(p.rated_games)],['Победы',format(p.wins)],['Поражения',format(p.losses)]]));
  const total=p.all_result_games??0,overall=profileCard('Общая статистика');
  overall.append(profileValues([['Завершённые игры',format(total)],['Победы',format(p.all_wins)],['Поражения',format(p.all_losses)],['Процент побед',total?(100*(p.all_wins??0)/total).toFixed(1)+'%':'—'],['Убийства / смерти / помощь',[p.all_kills,p.all_deaths,p.all_assists].map(format).join(' / ')],['Крипы',format(p.all_creepkills)],['Башни',format(p.all_towerkills)]]));
- const last=profileCard('Последняя игра');if(matches.length){const m=matches[0],person=m.players.find(r=>r.name.toLowerCase()===p.name.toLowerCase());last.append(detailLink(m,p.name),node('p',mapLabel(m)),matchOutcome(m,person),node('p',matchDuration(m.duration_seconds)),node('p',m.rated?'Рейтинговая игра':'Без изменения рейтинга','profile-subtitle'));}else last.append(node('p','Пока нет записанных результатов.'));
+ const last=profileCard('Последняя игра');if(matches.length){const m=matches[0],person=m.players.find(r=>r.name.toLowerCase()===p.name.toLowerCase());last.append(detailLink(m,p.name),node('p',mapLabel(m)),matchOutcome(m,person),node('p',matchDuration(m.duration_seconds)),node('p',matchRatingLabel(m),'profile-subtitle'));}else last.append(node('p','Пока нет записанных результатов.'));
  summary.append(rating,overall,last);panel.append(summary);
  const history=node('section',null,'match-history');history.append(node('h2','Последние игры'));
  if(!matches.length)history.append(node('p','Пока нет записей завершённых игр.','profile-subtitle'));
  else{
   const scroll=node('div',null,'table-scroll');const table=node('table',null,'history-table');table.setAttribute('aria-label','Последние игры '+p.name);
   const head=node('tr');for(const label of ['Дата','Карта','Герой','Результат','У / С / П','Время','MMR'])head.append(node('th',label));const thead=node('thead');thead.append(head);table.append(thead);const tbody=node('tbody');
-  for(const m of matches){const person=m.players.find(r=>r.name.toLowerCase()===p.name.toLowerCase()),tr=node('tr');const date=node('td');date.append(detailLink(m,p.name));const hero=node('td');hero.append(heroPortrait(person));const outcome=node('td');outcome.append(matchOutcome(m,person));if(!m.rated)outcome.append(node('small','Без рейтинга','unrated-note'));tr.append(date,node('td',mapLabel(m)),hero,outcome,node('td',[person.kills,person.deaths,person.assists].map(format).join(' / ')),node('td',matchDuration(m.duration_seconds)),node('td',signed(person.mmr_delta),person.mmr_delta>0?'result-win':person.mmr_delta<0?'result-loss':''));tbody.append(tr);}
+  for(const m of matches){const person=m.players.find(r=>r.name.toLowerCase()===p.name.toLowerCase()),tr=node('tr');const date=node('td');date.append(detailLink(m,p.name));const hero=node('td');hero.append(heroPortrait(person));const outcome=node('td');outcome.append(matchOutcome(m,person));if(!m.rated)outcome.append(node('small',m.unrated_reason==='too-short'?matchRatingLabel(m):'Без рейтинга','unrated-note'));tr.append(date,node('td',mapLabel(m)),hero,outcome,node('td',[person.kills,person.deaths,person.assists].map(format).join(' / ')),node('td',matchDuration(m.duration_seconds)),node('td',signed(person.mmr_delta),person.mmr_delta>0?'result-win':person.mmr_delta<0?'result-loss':''));tbody.append(tr);}
   table.append(tbody);scroll.append(table);history.append(scroll);
  }
  panel.append(history);const back=node('a','← К рейтингу');back.href=url();panel.append(back);
@@ -401,9 +410,13 @@ function showMatch(id,player){
  document.title=mapLabel(match)+' · '+matchDate(match.date)+' — Warcraft III Online';
  panel.append(node('h1',mapLabel(match)),node('p',matchDate(match.date)+' · '+matchDuration(match.duration_seconds)+' · На старте: '+match.team_sizes.join(' × '),'match-meta'));
  if(match.name)panel.append(node('p',match.name,'profile-subtitle'));
- panel.append(node('p',match.rated?'Рейтинговая игра':'Без изменения рейтинга','profile-subtitle'));
+ panel.append(node('p',match.unrated_reason==='too-short'?'Матч не зачтён · '+matchRatingLabel(match):matchRatingLabel(match),'profile-subtitle'));
  for(const team of [1,2,...(match.players.some(p=>p.team==null)?[null]:[])]){
-  const section=node('section',null,'match-team');section.append(node('h2',team==null?'Без итоговых данных':(team===1?'Свет':'Тьма')+' — '+(match.winner===team?'Победа':'Поражение'),team==null?'profile-subtitle':match.winner===team?'result-win':'result-loss'));
+  const section=node('section',null,'match-team');
+  const teamName=team==null?'Без итоговых данных':team===1?'Свет':'Тьма';
+  const showOutcome=team!=null&&match.unrated_reason!=='too-short';
+  const teamOutcome=match.winner===team?'Победа':'Поражение';
+  section.append(node('h2',showOutcome?teamName+' — '+teamOutcome:teamName,showOutcome?(match.winner===team?'result-win':'result-loss'):'profile-subtitle'));
   const scroll=node('div',null,'table-scroll'),table=node('table',null,'history-table match-table');table.setAttribute('aria-label',team==null?'Игроки без итоговых данных':team===1?'Команда Света':'Команда Тьмы');const head=node('tr');for(const label of ['Герой','Игрок','Предметы','У','С','П','Крипы','Добивания','Лес','Башни','Бараки','Курьеры','MMR','XP'])head.append(node('th',label));const thead=node('thead');thead.append(head);const body=node('tbody');
   for(const p of match.players.filter(p=>p.team===team)){const row=node('tr');const hero=node('td');hero.append(heroPortrait(p,match.map_profile));const name=node('td');name.append(linkPlayer(p));row.append(hero,name,inventoryCell(p,match.map_profile));for(const key of ['kills','deaths','assists','creepkills','creepdenies','neutralkills','towerkills','raxkills','courierkills'])row.append(node('td',format(p[key])));row.append(node('td',signed(p.mmr_delta)),node('td',Number.isFinite(p.xp_gained)?'+'+p.xp_gained:'—'));body.append(row);}
   table.append(thead,body);scroll.append(table);section.append(scroll);panel.append(section);
