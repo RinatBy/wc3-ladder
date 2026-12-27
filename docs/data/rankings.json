@@ -3042,7 +3042,7 @@
           "mmr": 998,
           "wins": 1,
           "losses": 1,
-          "appearances": 6,
+          "appearances": 7,
           "result_games": 2,
           "rated_games": 2,
           "all_wins": 2,
@@ -3069,6 +3069,7 @@
           "last_hero": "E02X",
           "hero_name": "Grand Magus",
           "recent_match_ids": [
+            "lod-83",
             "lod-82",
             "lod-78",
             "lod-77",
@@ -3132,7 +3133,7 @@
           "mmr": 994,
           "wins": 2,
           "losses": 2,
-          "appearances": 43,
+          "appearances": 44,
           "result_games": 4,
           "rated_games": 4,
           "all_wins": 20,
@@ -3159,6 +3160,7 @@
           "last_hero": "E01C",
           "hero_name": "Warlock",
           "recent_match_ids": [
+            "lod-83",
             "lod-77",
             "lod-76",
             "lod-75",
@@ -3167,8 +3169,7 @@
             "lod-72",
             "lod-71",
             "lod-70",
-            "lod-68",
-            "lod-67"
+            "lod-68"
           ]
         },
         {
@@ -3182,7 +3183,7 @@
           "mmr": 993,
           "wins": 3,
           "losses": 3,
-          "appearances": 63,
+          "appearances": 64,
           "result_games": 6,
           "rated_games": 6,
           "all_wins": 33,
@@ -3209,6 +3210,7 @@
           "last_hero": "N0M7",
           "hero_name": "Winter Wyvern",
           "recent_match_ids": [
+            "lod-83",
             "lod-82",
             "lod-81",
             "lod-80",
@@ -3217,8 +3219,7 @@
             "lod-72",
             "lod-71",
             "lod-70",
-            "lod-68",
-            "lod-67"
+            "lod-68"
           ]
         },
         {
@@ -3282,7 +3283,7 @@
           "mmr": 955,
           "wins": 2,
           "losses": 4,
-          "appearances": 38,
+          "appearances": 39,
           "result_games": 6,
           "rated_games": 6,
           "all_wins": 7,
@@ -3309,6 +3310,7 @@
           "last_hero": "Usyl",
           "hero_name": "Dwarven Sniper",
           "recent_match_ids": [
+            "lod-83",
             "lod-82",
             "lod-81",
             "lod-80",
@@ -3317,8 +3319,7 @@
             "lod-72",
             "lod-70",
             "lod-62",
-            "lod-61",
-            "lod-48"
+            "lod-61"
           ]
         },
         {
@@ -3618,6 +3619,142 @@
         }
       ],
       "matches": [
+        {
+          "id": "lod-83",
+          "date": "2026-12-27 19:00:33",
+          "map_profile": "lod",
+          "map": "DotAv6.85ozLoD.w3x",
+          "name": "DotA LoD 6.85oz #44",
+          "duration_seconds": 35,
+          "winner": 1,
+          "team_sizes": [
+            2,
+            2
+          ],
+          "rated": false,
+          "replay_url": null,
+          "players": [
+            {
+              "name": "Toster",
+              "team": 2,
+              "start_team": 2,
+              "hero": "",
+              "hero_name": null,
+              "items": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "mmr_before": null,
+              "mmr_after": null,
+              "mmr_delta": null,
+              "xp_gained": null,
+              "kills": 0,
+              "deaths": 0,
+              "assists": 0,
+              "creepkills": 0,
+              "creepdenies": 0,
+              "neutralkills": 0,
+              "towerkills": 0,
+              "raxkills": 0,
+              "courierkills": 0,
+              "gold": 0
+            },
+            {
+              "name": "Parranoik",
+              "team": 1,
+              "start_team": 1,
+              "hero": "",
+              "hero_name": null,
+              "items": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "mmr_before": null,
+              "mmr_after": null,
+              "mmr_delta": null,
+              "xp_gained": null,
+              "kills": 0,
+              "deaths": 0,
+              "assists": 0,
+              "creepkills": 0,
+              "creepdenies": 0,
+              "neutralkills": 0,
+              "towerkills": 0,
+              "raxkills": 0,
+              "courierkills": 0,
+              "gold": 0
+            },
+            {
+              "name": "Landazar",
+              "team": 2,
+              "start_team": 2,
+              "hero": "",
+              "hero_name": null,
+              "items": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "mmr_before": null,
+              "mmr_after": null,
+              "mmr_delta": null,
+              "xp_gained": null,
+              "kills": 0,
+              "deaths": 0,
+              "assists": 0,
+              "creepkills": 0,
+              "creepdenies": 0,
+              "neutralkills": 0,
+              "towerkills": 0,
+              "raxkills": 0,
+              "courierkills": 0,
+              "gold": 1750
+            },
+            {
+              "name": "Litvyak",
+              "team": 1,
+              "start_team": 1,
+              "hero": "",
+              "hero_name": null,
+              "items": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "mmr_before": null,
+              "mmr_after": null,
+              "mmr_delta": null,
+              "xp_gained": null,
+              "kills": 0,
+              "deaths": 0,
+              "assists": 0,
+              "creepkills": 0,
+              "creepdenies": 0,
+              "neutralkills": 0,
+              "towerkills": 0,
+              "raxkills": 0,
+              "courierkills": 0,
+              "gold": 1750
+            }
+          ],
+          "unrated_reason": "too-short",
+          "mode_source": "map-event",
+          "lane_mode": "only-mid"
+        },
         {
           "id": "lod-82",
           "date": "2026-12-26 21:26:43",
@@ -9488,141 +9625,6 @@
           "lane_mode": "only-mid"
         },
         {
-          "id": "lod-48",
-          "date": "2026-12-05 22:00:19",
-          "map_profile": "lod",
-          "map": "DotAv6.85ozLoD.w3x",
-          "name": "DotA LoD 6.85oz #9",
-          "duration_seconds": 1798,
-          "winner": 1,
-          "team_sizes": [
-            2,
-            2
-          ],
-          "rated": false,
-          "replay_url": null,
-          "players": [
-            {
-              "name": "Landazar",
-              "team": 1,
-              "start_team": 1,
-              "hero": "H008",
-              "hero_name": "Bristleback",
-              "items": [
-                "I0BG",
-                "I0BA",
-                "I0M9",
-                "I0BM",
-                null,
-                "I02O"
-              ],
-              "mmr_before": null,
-              "mmr_after": null,
-              "mmr_delta": null,
-              "xp_gained": null,
-              "kills": 5,
-              "deaths": 0,
-              "assists": 6,
-              "creepkills": 50,
-              "creepdenies": 2,
-              "neutralkills": 0,
-              "towerkills": 1,
-              "raxkills": 0,
-              "courierkills": 0,
-              "gold": 1121
-            },
-            {
-              "name": "Xlorka",
-              "team": 2,
-              "start_team": 2,
-              "hero": "Opgh",
-              "hero_name": "Axe",
-              "items": [
-                "I043",
-                null,
-                "I04V",
-                "I02O",
-                "I0BA",
-                null
-              ],
-              "mmr_before": null,
-              "mmr_after": null,
-              "mmr_delta": null,
-              "xp_gained": null,
-              "kills": 1,
-              "deaths": 7,
-              "assists": 1,
-              "creepkills": 40,
-              "creepdenies": 3,
-              "neutralkills": 0,
-              "towerkills": 0,
-              "raxkills": 0,
-              "courierkills": 0,
-              "gold": 15
-            },
-            {
-              "name": "Toster",
-              "team": 2,
-              "start_team": 2,
-              "hero": "Hjai",
-              "hero_name": "Crystal Maiden",
-              "items": [
-                "I0HB",
-                "I063",
-                "I0MI",
-                null,
-                null,
-                null
-              ],
-              "mmr_before": null,
-              "mmr_after": null,
-              "mmr_delta": null,
-              "xp_gained": null,
-              "kills": 2,
-              "deaths": 4,
-              "assists": 1,
-              "creepkills": 6,
-              "creepdenies": 1,
-              "neutralkills": 0,
-              "towerkills": 0,
-              "raxkills": 0,
-              "courierkills": 0,
-              "gold": 263
-            },
-            {
-              "name": "Parranoik",
-              "team": 1,
-              "start_team": 1,
-              "hero": "Hblm",
-              "hero_name": "Keeper of the Light",
-              "items": [
-                "I0SD",
-                "I06H",
-                null,
-                "I0HB",
-                "I05G",
-                null
-              ],
-              "mmr_before": null,
-              "mmr_after": null,
-              "mmr_delta": null,
-              "xp_gained": null,
-              "kills": 6,
-              "deaths": 3,
-              "assists": 3,
-              "creepkills": 34,
-              "creepdenies": 4,
-              "neutralkills": 0,
-              "towerkills": 0,
-              "raxkills": 0,
-              "courierkills": 0,
-              "gold": 919
-            }
-          ],
-          "mode_source": "map-event",
-          "lane_mode": "only-mid"
-        },
-        {
           "id": "lod-42",
           "date": "2026-12-02 19:09:27",
           "map_profile": "lod",
@@ -13608,7 +13610,7 @@
           ]
         }
       ],
-      "recorded_matches": 82,
+      "recorded_matches": 83,
       "completed_matches": 69,
       "rated_matches": 6,
       "rated_match_ids": [
@@ -23642,6 +23644,7 @@
           "last_hero": "E00P",
           "hero_name": "Twin Head Dragon",
           "recent_match_ids": [
+            "lod-83",
             "lod-74",
             "lod-68",
             "lod-67",
@@ -23818,6 +23821,7 @@
           "last_hero": "N0M7",
           "hero_name": "Winter Wyvern",
           "recent_match_ids": [
+            "lod-83",
             "lod-82",
             "lod-80",
             "lod-79",
@@ -23826,8 +23830,7 @@
             "lod-67",
             "lod-66",
             "lod-64",
-            "lod-63",
-            "lod-54"
+            "lod-63"
           ],
           "all_kills": 72,
           "all_deaths": 81,
@@ -23868,6 +23871,7 @@
           "last_hero": "E02X",
           "hero_name": "Grand Magus",
           "recent_match_ids": [
+            "lod-83",
             "lod-82",
             "lod-78"
           ],
@@ -23910,6 +23914,7 @@
           "last_hero": "Usyl",
           "hero_name": "Dwarven Sniper",
           "recent_match_ids": [
+            "lod-83",
             "lod-82",
             "lod-80",
             "lod-79",
@@ -23970,6 +23975,142 @@
         "lod:000000000082"
       ],
       "matches": [
+        {
+          "id": "lod-83",
+          "date": "2026-12-27 19:00:33",
+          "map_profile": "lod",
+          "map": "DotAv6.85ozLoD.w3x",
+          "name": "DotA LoD 6.85oz #44",
+          "duration_seconds": 35,
+          "winner": 1,
+          "team_sizes": [
+            2,
+            2
+          ],
+          "rated": false,
+          "replay_url": null,
+          "players": [
+            {
+              "name": "Toster",
+              "team": 2,
+              "start_team": 2,
+              "hero": "",
+              "hero_name": null,
+              "items": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "mmr_before": null,
+              "mmr_after": null,
+              "mmr_delta": null,
+              "xp_gained": null,
+              "kills": 0,
+              "deaths": 0,
+              "assists": 0,
+              "creepkills": 0,
+              "creepdenies": 0,
+              "neutralkills": 0,
+              "towerkills": 0,
+              "raxkills": 0,
+              "courierkills": 0,
+              "gold": 0
+            },
+            {
+              "name": "Parranoik",
+              "team": 1,
+              "start_team": 1,
+              "hero": "",
+              "hero_name": null,
+              "items": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "mmr_before": null,
+              "mmr_after": null,
+              "mmr_delta": null,
+              "xp_gained": null,
+              "kills": 0,
+              "deaths": 0,
+              "assists": 0,
+              "creepkills": 0,
+              "creepdenies": 0,
+              "neutralkills": 0,
+              "towerkills": 0,
+              "raxkills": 0,
+              "courierkills": 0,
+              "gold": 0
+            },
+            {
+              "name": "Landazar",
+              "team": 2,
+              "start_team": 2,
+              "hero": "",
+              "hero_name": null,
+              "items": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "mmr_before": null,
+              "mmr_after": null,
+              "mmr_delta": null,
+              "xp_gained": null,
+              "kills": 0,
+              "deaths": 0,
+              "assists": 0,
+              "creepkills": 0,
+              "creepdenies": 0,
+              "neutralkills": 0,
+              "towerkills": 0,
+              "raxkills": 0,
+              "courierkills": 0,
+              "gold": 1750
+            },
+            {
+              "name": "Litvyak",
+              "team": 1,
+              "start_team": 1,
+              "hero": "",
+              "hero_name": null,
+              "items": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "mmr_before": null,
+              "mmr_after": null,
+              "mmr_delta": null,
+              "xp_gained": null,
+              "kills": 0,
+              "deaths": 0,
+              "assists": 0,
+              "creepkills": 0,
+              "creepdenies": 0,
+              "neutralkills": 0,
+              "towerkills": 0,
+              "raxkills": 0,
+              "courierkills": 0,
+              "gold": 1750
+            }
+          ],
+          "unrated_reason": "too-short",
+          "mode_source": "map-event",
+          "lane_mode": "only-mid"
+        },
         {
           "id": "lod-82",
           "date": "2026-12-26 21:26:43",
