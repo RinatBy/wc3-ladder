@@ -24,6 +24,7 @@ MATCH_PLAYER_CORRECTIONS = {
 MODE_LADDERS = (
     ('lod-4x4', 'DotA LoD 4×4 · без мида', 4, 'no-mid'),
     ('lod-3x3', 'DotA LoD 3×3 · только мид', 3, 'only-mid'),
+    ('lod-2x2', 'DotA LoD 2×2 · только мид', 2, 'only-mid'),
 )
 
 

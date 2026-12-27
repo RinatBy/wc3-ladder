@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <link rel="canonical" href="https://wc3.uplay2.ru/lod/2x2-only-mid/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Рейтинг Warcraft III Online в оформлении Battle.net 2007 года. DotA Classic и LoD.">
+  <title>DotA LoD 2×2 · только мид — Warcraft III Online</title>
+  <link rel="stylesheet" href="css/war3/includes/war3-human-ie.css">
+  <link rel="stylesheet" href="css/war3/ladder/war3-ladder-ranking.css">
+  <link rel="stylesheet" href="ladder.css?v=20261118-match-align">
+</head>
+<body>
+    <header class="site-header gateway-header">
+    <div class="original-header">  <nav class="site-navigation" aria-label="Разделы сайта">
+    <a href="https://wc3.uplay2.ru/" id="main-link" aria-current="page">Главная</a>
+    <div class="rating-menu">
+      <button class="rating-toggle" type="button">Рейтинг <span class="down-arrow" aria-hidden="true"></span></button>
+      <div class="rating-options">
+        <a href="https://wc3.uplay2.ru/classic/" id="classic-link">DotA Classic</a>
+        <a href="https://wc3.uplay2.ru/lod/" id="lod-link">DotA LoD</a>
+      </div>
+    </div>
+    <a href="https://maps.wc3.uplay2.ru/" id="hosting-link">Захостить карту</a>
+  </nav></div>
+  </header>
+  <span id="crumb" class="sr-only">Рейтинг</span>
+  <main>
+    <p id="data-update-error" class="data-update-error" role="status" hidden></p>
+    <section class="ranking-frame" aria-label="Таблица рейтинга">
+      <div class="frame-top"><i></i><i></i></div>
+      <div class="frame-middle">
+        <div class="pager">
+          <button id="first-page" class="picture-button" title="Первая страница"><img src="assets/war3/images/ladder-revise/firstpage-button.gif" alt="В начало"></button>
+          <button id="previous-page"><img src="assets/war3/images/ladder-revise/previous-button.gif" alt=""> Назад</button>
+          <div id="page-list" class="page-list"></div>
+          <button id="next-page">Далее <img src="assets/war3/images/ladder-revise/next-button.gif" alt=""></button>
+          <button id="last-page" class="picture-button" title="Последняя страница"><img src="assets/war3/images/ladder-revise/lastpage-button.gif" alt="В конец"></button>
+        </div>
+        <div class="table-scroll">
+          <table class="ladder-table" aria-label="Игроки рейтинга">
+            <colgroup><col class="rank-col"><col class="level-col"><col class="clan-col"><col class="portrait-col"><col class="name-col"><col class="mmr-col"><col class="xp-col"><col class="wins-col"><col class="losses-col"></colgroup>
+            <thead><tr>
+              <th scope="col"><button data-sort="rank">Место <img id="rank-arrow" src="assets/war3/images/ladder-revise/arrow-down.gif" alt=""></button></th>
+              <th scope="col"><button data-sort="level">Уровень</button></th>
+              <th scope="col"><button id="clan-heading" data-sort="appearances">Игры</button></th>
+              <th scope="col" id="portrait-heading">Раса</th>
+              <th scope="col" class="name-heading"><button data-sort="name">Имя игрока</button></th>
+              <th scope="col"><button data-sort="mmr">MMR</button></th>
+              <th scope="col"><button data-sort="xp">Опыт</button></th>
+              <th scope="col"><button data-sort="wins">Победы</button></th>
+              <th scope="col"><button data-sort="losses">Поражения</button></th>
+            </tr></thead>
+            <tbody id="players"></tbody>
+          </table>
+        </div>
+        <div id="table-state" class="table-state" role="status"></div>
+        <section id="profile" class="player-profile" hidden aria-label="Карточка игрока"></section>
+      </div>
+      <div class="frame-bottom"><i></i><i></i></div>
+    </section>
+  </main>
+    <footer class="site-footer">
+    <a href="https://wc3.uplay2.ru/" class="return-link"><img src="assets/war3/images/ladder-revise/arrow-left.gif" alt="">На главную</a>
+    <span class="footer-name">Warcraft III Online</span>
+    <form id="search-form" role="search"><label for="player-search">Поиск игрока:</label> <input id="player-search" name="q" autocomplete="off" maxlength="80"><button class="go-button" type="submit" aria-label="Найти"><img src="assets/war3/images/ladder-revise/go-button.gif" alt="Найти"></button></form>
+  </footer>
+  <script type="application/json" id="rankings-data">{}</script>
+  <script src="ladder.js?v=lod-2x2-icons1"></script>
+</body>
+</html>
