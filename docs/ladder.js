@@ -293,6 +293,7 @@ function playerProfile(players,name) {
 }
 
 const LADDER_PATHS = {
+ overall: '/overall/',
  classic: '/classic/',
  lod: '/lod/',
  'lod-4x4': '/lod/4x4-no-mid/',
@@ -300,6 +301,7 @@ const LADDER_PATHS = {
  'lod-2x2': '/lod/2x2-only-mid/',
 };
 const LADDER_LABELS = {
+ overall: 'Общий рейтинг',
  classic: 'DotA Classic 5×5',
  lod: 'DotA LoD 5×5',
  'lod-4x4': 'DotA LoD 4×4 · без мида',
@@ -341,7 +343,10 @@ function matchDate(value){
 }
 function matchDuration(seconds){return Number.isFinite(seconds)?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'—';}
 function signed(value){return Number.isFinite(value)?(value>0?'+':'')+value:'—';}
-function mapLabel(match){return match.map_profile==='lod'?'DotA LoD':match.map_profile==='newyear'?'DotA NewYear':'DotA Classic';}
+function mapLabel(match){
+ const label=match.map_profile==='lod'?'DotA LoD':match.map_profile==='newyear'?'DotA NewYear':'DotA Classic';
+ return pool==='overall'?label+' · '+match.team_sizes.join('×'):label;
+}
 function profileCard(title){const card=node('section',null,'profile-card');card.append(node('h2',title));return card;}
 function profileValues(entries){const dl=node('dl',null,'profile-values');for(const[label,value]of entries)dl.append(node('dt',label),node('dd',value));return dl;}
 function inventoryCell(player, mapProfile){
@@ -485,7 +490,7 @@ function url(changes={}){return ladderUrl(pool,{q:term,sort,dir,page,...changes}
 function node(tag,text,className){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;}
 function activePlayers(){return mode==='archive'?archived.players:(rankings.pools?.[pool]?.players??[]);}
 function linkPlayer(p){const a=node('a',p.name);a.href=url({player:p.name});return a;}
-function heroPortrait(p, mapProfile=pool.startsWith('lod')?'lod':'classic'){
+function heroPortrait(p, mapProfile=p.last_hero_map||(pool.startsWith('lod')?'lod':'classic')){
  const code=p.hero||p.last_hero;
  const original=mapProfile==='lod'&&Object.hasOwn(LOD_HERO_PORTRAITS,code)?LOD_HERO_PORTRAITS[code]:null;
  const name=p.hero_name||original?.[0]||'';const key=name.normalize('NFKC').replace(/\u2019/g,"'").toLowerCase().trim().replace(/\s+/g,' ');
@@ -515,6 +520,7 @@ function render(){
  const isArchive=mode==='archive';const label=LADDER_LABELS[pool];
  document.title=label+' — Warcraft III Online';
  $('crumb').textContent=isArchive?'Lordaeron · Solo · 2007':label;
+ $('overall-link')?.setAttribute('aria-current',pool==='overall'?'page':'false');
  $('classic-link').setAttribute('aria-current',pool==='classic'?'page':'false');$('lod-link').setAttribute('aria-current',pool==='lod'?'page':'false');
  $('portrait-heading').textContent='Последний герой';
  $('clan-heading').textContent='Игры';$('clan-heading').dataset.sort=rankings.rating_status==='active'?'rated_games':'appearances';

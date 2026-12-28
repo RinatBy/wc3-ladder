@@ -102,6 +102,70 @@ def load_display_names(directory):
     return result
 
 
+def finish_ladder(pool, people, histories, result):
+    pool['rated_matches'] = result['rated_matches']
+    pool['rated_match_ids'] = result['match_ids']
+    for identity, state in result['players'].items():
+        people[identity].update(state)
+        people[identity]['result_games'] = state['rated_games']
+    pool['players'] = sorted(people.values(), key=lambda p: (
+        not bool(p['rated_games']), -p['mmr'], -p['wins'], -p['xp'], p['name'].casefold()))
+    for rank, player in enumerate((p for p in pool['players'] if p['rated_games']), 1):
+        player['rank'] = rank
+
+    awards = result['match_awards']
+    matches = []
+    for event_id, match in histories:
+        if not match['players']:
+            continue
+        changes = awards.get(event_id, {})
+        rows = [{**row, **changes.get(row['name'].casefold(), {})} for row in match['players']]
+        matches.append({**match, 'rated': event_id in awards, 'players': rows})
+    matches.sort(key=lambda m: (m['date'], m['map_profile'], int(m['id'].rsplit('-', 1)[1])), reverse=True)
+    player_matches = defaultdict(list)
+    for match in matches:
+        for row in match['players']:
+            player_matches[row['name'].casefold()].append(match['id'])
+    for player in pool['players']:
+        player['recent_match_ids'] = player_matches[player['name'].casefold()][:10]
+    pool['matches'] = matches
+    return pool
+
+
+def new_player(name):
+    return dict(name=name, rank=None, level=1, progress=0, clan='', portrait=None,
+                xp=0, mmr=1000, wins=0, losses=0, appearances=0, result_games=0, rated_games=0,
+                all_wins=None, all_losses=None, all_result_games=0, **{m:0 for m in METRICS})
+
+
+def overall_ladder(pools, people, events, histories):
+    players = {}
+    fields = ('appearances', 'all_result_games', 'all_wins', 'all_losses', *(f'all_{m}' for m in METRICS))
+    for group in ('classic', 'lod'):
+        for identity, source in people[group].items():
+            if identity not in players:
+                players[identity] = new_player(source['name'])
+            player = players[identity]
+            for field in fields:
+                value = source.get(field)
+                if value is not None:
+                    player[field] = (player.get(field) or 0) + value
+    classic_5v5 = [event for event in events['classic'] if len(event['players']) == 10]
+    result = replay(classic_5v5 + events['lod'], team_size=None)
+    summary = dict(label='Общий рейтинг', maps=list(MAPS.values()), players=[], matches=[])
+    for field in ('recorded_matches', 'completed_matches'):
+        summary[field] = pools['classic'][field] + pools['lod'][field]
+    finish_ladder(summary, players, histories['classic'] + histories['lod'], result)
+    for match in summary['matches']:
+        if match.get('unrated_reason') == 'too-short':
+            continue
+        for row in match['players']:
+            player = players[row['name'].casefold()]
+            if row['hero'] and 'last_hero_map' not in player:
+                player.update(last_hero=row['hero'], hero_name=row['hero_name'], last_hero_map=match['map_profile'])
+    return summary
+
+
 def export(sources,display_names=None,hero_catalog=None):
     display_names=display_names or {};hero_catalog=hero_catalog or {}
     pools = {key:dict(label=label, maps=maps, players=[], matches=[], recorded_matches=0, completed_matches=0) for key,label,maps in [
@@ -140,10 +204,7 @@ def export(sources,display_names=None,hero_catalog=None):
                 for r in roster:
                     key = r['name'].casefold()
                     if key not in players:
-                        players[key] = dict(name=display_names.get(key,r['name']), rank=None, level=1, progress=0, clan='', portrait=None,
-                                            xp=0, mmr=1000, wins=0, losses=0, appearances=0, result_games=0,rated_games=0,
-                                            all_wins=None,all_losses=None,all_result_games=0,
-                                            **{m:0 for m in METRICS})
+                        players[key] = new_player(display_names.get(key, r['name']))
                     players[key]['appearances'] += 1
                 if not {'dotagames','dotaplayers'} <= tables: continue
                 results = list(db.execute('SELECT winner FROM dotagames WHERE gameid=?',(game['id'],)))
@@ -204,28 +265,8 @@ def export(sources,display_names=None,hero_catalog=None):
         finally:
             db.close()
     for key, pool in pools.items():
-        result=replay(events[key]);pool['rated_matches']=result['rated_matches'];pool['rated_match_ids']=result['match_ids']
-        for identity,state in result['players'].items():
-            people[key][identity].update(state)
-            people[key][identity]['result_games']=state['rated_games']
-        pool['players']=sorted(people[key].values(),key=lambda p:(not bool(p['rated_games']),-p['mmr'],-p['wins'],-p['xp'],p['name'].casefold()))
-        ranked=0
-        for p in pool['players']:
-            if p['rated_games']: ranked+=1;p['rank']=ranked
-        matches=[]
-        for event_id,match in histories[key]:
-            match['rated']=event_id in result['match_awards']
-            for p in match['players']:
-                p.update(result['match_awards'].get(event_id,{}).get(p['name'].casefold(),{}))
-            matches.append(match)
-        matches.sort(key=lambda m:(m['date'],m['map_profile'],int(m['id'].rsplit('-',1)[1])),reverse=True)
-        player_matches = defaultdict(list)
-        for match in matches:
-            for row in match['players']:
-                player_matches[row['name'].casefold()].append(match['id'])
-        for p in pool['players']:
-            p['recent_match_ids'] = player_matches[p['name'].casefold()][:10]
-        pool['matches'] = [match for match in matches if match['players']]
+        finish_ladder(pool, people[key], histories[key], replay(events[key]))
+    pools['overall'] = overall_ladder(pools, people, events, histories)
     for key, label, size, lane in MODE_LADDERS:
         pools[key] = mode_ladder(label, size, lane, events['lod'], histories['lod'], people['lod'])
     return dict(schema_version=1,status='active',rating_status='active',rating_version=1,pools=pools)

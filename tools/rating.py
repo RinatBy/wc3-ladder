@@ -42,17 +42,21 @@ def eligible(event, team_size=5):
 
 
 def replay(events, team_size=5):
+    # The overall ladder uses the actual team size for each match.
     players={};seen=set();count=0;accepted=[];awards={}
     for event in sorted(events,key=lambda e:(e['date'],e['id'])):
         if event['id'] in seen: continue
         seen.add(event['id'])
-        if not eligible(event,team_size): continue
+        size = len(event['players']) // 2 if team_size is None else team_size
+        if team_size is None and not 2 <= size <= 5:
+            continue
+        if not eligible(event,size): continue
         people=event['players'];teams={t:[p for p in people if p['team']==t] for t in (1,2)}
         for p in people:
             key=p['name'].casefold()
             if key not in players:
                 players[key]=dict(mmr=1000,xp=0,wins=0,losses=0,rated_games=0,**{m:0 for m in METRICS})
-        averages={t:sum(players[p['name'].casefold()]['mmr'] for p in team)/team_size for t,team in teams.items()}
+        averages={t:sum(players[p['name'].casefold()]['mmr'] for p in team)/size for t,team in teams.items()}
         delta=mmr_delta(averages[1],averages[2],event['winner']==1)
         awards[event['id']]={}
         for t,team in teams.items():
