@@ -316,7 +316,7 @@ function poolForLocation(pathname, search=''){
 }
 function ladderUrl(pool, values={}){
  const query=new URLSearchParams();
- for(const key of ['q','sort','dir','page','player','match']){
+ for(const key of ['q','sort','dir','page','player','match','history']){
   const value=values[key];
   if(value==null||value===''||(key==='sort'&&value==='rank')||(key==='dir'&&value==='asc')||(key==='page'&&Number(value)<=1))continue;
   query.set(key,String(value));
@@ -330,9 +330,9 @@ function legacyLadderTarget(search){
 }
 
 function findMatch(data,id){return (data?.matches||[]).find(m=>m.id===id)||null;}
-function recentMatches(data,name){
- const player=(data?.players||[]).find(p=>p.name.toLocaleLowerCase()===String(name).toLocaleLowerCase());
- return [...new Set(player?.recent_match_ids||[])].slice(0,10).map(id=>findMatch(data,id)).filter(Boolean);
+function playerMatches(data,name){
+ const identity=name.toLowerCase();
+ return (data.matches||[]).filter(match=>match.players.some(row=>row.name.toLowerCase()===identity));
 }
 
 function matchDate(value){
@@ -369,7 +369,7 @@ function inventoryCell(player, mapProfile){
  cell.append(inventory);
  return cell;
 }
-function detailLink(match,player){const a=node('a',matchDate(match.date));a.href=url({match:match.id,player:player||null});return a;}
+function detailLink(match,player){const a=node('a',matchDate(match.date));a.href=url({match:match.id,player:player||null,history:params.get('history')});return a;}
 function matchRatingLabel(match){
  if(match.unrated_reason==='too-short')return 'Меньше 5 минут';
  return match.rated?'Рейтинговая игра':'Без изменения рейтинга';
@@ -381,7 +381,7 @@ function matchOutcome(match,person){
  return node('span',won?'Победа':'Поражение',won?'result-win':'result-loss');
 }
 function profileContent(panel,p){
- const data=rankings.pools?.[pool]||{},matches=recentMatches(data,p.name);
+ const data=rankings.pools?.[pool]||{},matches=playerMatches(data,p.name);
  const heading=node('div',null,'profile-heading');const portrait=node('div',null,'profile-hero');portrait.append(heroPortrait(p));
  const identity=node('div');identity.append(node('h1',p.name),node('p',LADDER_LABELS[pool],'profile-subtitle'));
  if(p.hero_name)identity.append(node('p','Последний герой: '+p.hero_name,'profile-subtitle'));
@@ -393,15 +393,58 @@ function profileContent(panel,p){
  overall.append(profileValues([['Завершённые игры',format(total)],['Победы',format(p.all_wins)],['Поражения',format(p.all_losses)],['Процент побед',total?(100*(p.all_wins??0)/total).toFixed(1)+'%':'—'],['Убийства / смерти / помощь',[p.all_kills,p.all_deaths,p.all_assists].map(format).join(' / ')],['Крипы',format(p.all_creepkills)],['Башни',format(p.all_towerkills)]]));
  const last=profileCard('Последняя игра');if(matches.length){const m=matches[0],person=m.players.find(r=>r.name.toLowerCase()===p.name.toLowerCase());last.append(detailLink(m,p.name),node('p',mapLabel(m)),matchOutcome(m,person),node('p',matchDuration(m.duration_seconds)),node('p',matchRatingLabel(m),'profile-subtitle'));}else last.append(node('p','Пока нет записанных результатов.'));
  summary.append(rating,overall,last);panel.append(summary);
- const history=node('section',null,'match-history');history.append(node('h2','Последние игры'));
- if(!matches.length)history.append(node('p','Пока нет записей завершённых игр.','profile-subtitle'));
+ const historySection=node('section',null,'match-history');
+ const historyHeading=node('h2','Последние игры');
+ historySection.append(historyHeading);
+ if(!matches.length)historySection.append(node('p','Пока нет записей завершённых игр.','profile-subtitle'));
  else{
-  const scroll=node('div',null,'table-scroll');const table=node('table',null,'history-table');table.setAttribute('aria-label','Последние игры '+p.name);
-  const head=node('tr');for(const label of ['Дата','Карта','Герой','Результат','У / С / П','Время','MMR'])head.append(node('th',label));const thead=node('thead');thead.append(head);table.append(thead);const tbody=node('tbody');
-  for(const m of matches){const person=m.players.find(r=>r.name.toLowerCase()===p.name.toLowerCase()),tr=node('tr');const date=node('td');date.append(detailLink(m,p.name));const hero=node('td');hero.append(heroPortrait(person));const outcome=node('td');outcome.append(matchOutcome(m,person));if(!m.rated)outcome.append(node('small',m.unrated_reason==='too-short'?matchRatingLabel(m):'Без рейтинга','unrated-note'));tr.append(date,node('td',mapLabel(m)),hero,outcome,node('td',[person.kills,person.deaths,person.assists].map(format).join(' / ')),node('td',matchDuration(m.duration_seconds)),node('td',signed(person.mmr_delta),person.mmr_delta>0?'result-win':person.mmr_delta<0?'result-loss':''));tbody.append(tr);}
-  table.append(tbody);scroll.append(table);history.append(scroll);
+  const scroll=node('div',null,'table-scroll');
+  const table=node('table',null,'history-table');
+  const head=node('tr');
+  for(const label of ['Дата','Карта','Герой','Результат','У / С / П','Время','MMR'])head.append(node('th',label));
+  const thead=node('thead');thead.append(head);
+  const tbody=node('tbody');tbody.id='player-match-rows';
+  table.append(thead,tbody);scroll.append(table);historySection.append(scroll);
+
+  const canExpand=matches.length>10;
+  let expanded=canExpand&&params.get('history')==='all';
+  const toggle=canExpand?node('button',null,'history-toggle'):null;
+  if(toggle){
+   toggle.type='button';
+   toggle.setAttribute('aria-controls',tbody.id);
+   toggle.addEventListener('click',()=>{
+    expanded=!expanded;
+    if(expanded)params.set('history','all');
+    else params.delete('history');
+    window.history.replaceState(null,'',url({player:p.name,history:params.get('history')})+location.hash);
+    renderHistory();
+   });
+   historySection.append(toggle);
+  }
+  function renderHistory(){
+   historyHeading.textContent=expanded?'Все игры':'Последние игры';
+   table.setAttribute('aria-label',historyHeading.textContent+' '+p.name);
+   if(toggle){
+    toggle.textContent=expanded?'Показать последние 10':'Все игры';
+    toggle.setAttribute('aria-expanded',String(expanded));
+   }
+   tbody.replaceChildren();
+   for(const m of expanded?matches:matches.slice(0,10)){
+    const person=m.players.find(row=>row.name.toLowerCase()===p.name.toLowerCase());
+    const tr=node('tr'),date=node('td'),hero=node('td'),outcome=node('td');
+    date.append(detailLink(m,p.name));
+    hero.append(heroPortrait(person,m.map_profile));
+    outcome.append(matchOutcome(m,person));
+    if(!m.rated)outcome.append(node('small',m.unrated_reason==='too-short'?matchRatingLabel(m):'Без рейтинга','unrated-note'));
+    const kda=[person.kills,person.deaths,person.assists].map(format).join(' / ');
+    const mmrClass=person.mmr_delta>0?'result-win':person.mmr_delta<0?'result-loss':'';
+    tr.append(date,node('td',mapLabel(m)),hero,outcome,node('td',kda),node('td',matchDuration(m.duration_seconds)),node('td',signed(person.mmr_delta),mmrClass));
+    tbody.append(tr);
+   }
+  }
+  renderHistory();
  }
- panel.append(history);const back=node('a','← К рейтингу');back.href=url();panel.append(back);
+ panel.append(historySection);const back=node('a','← К рейтингу');back.href=url();panel.append(back);
 }
 function showMatch(id,player){
  document.querySelector('.table-scroll').hidden=true;document.querySelector('.pager').hidden=true;$('table-state').hidden=true;
@@ -426,7 +469,7 @@ function showMatch(id,player){
   const source=match.mode_source==='map-event'?'событие карты в реплее':'команда в журнале матча';
   if(lane)panel.append(node('p',lane+' · '+source,'profile-subtitle'));
  }
- const back=node('a',player?'← К профилю '+player:'← К рейтингу');back.href=url({player:player||null});panel.append(back);
+ const back=node('a',player?'← К профилю '+player:'← К рейтингу');back.href=url({player:player||null,history:params.get('history')});panel.append(back);
 }
 
 const $=id=>document.getElementById(id);

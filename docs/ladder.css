@@ -91,3 +91,18 @@
 .match-inventory{width:219px;min-width:219px}
 
 .match-table .hero-portrait{box-sizing:content-box;width:32px;height:32px;border:1px solid #655746}
+
+.history-toggle {
+  margin-top: 10px;
+  padding: 6px 14px;
+  border: 1px solid #655746;
+  background: #292521;
+  color: #e8bc24;
+  font: bold 11px Arial, sans-serif;
+  cursor: pointer;
+}
+.history-toggle:hover,
+.history-toggle:focus-visible {
+  color: #fff1a0;
+  border-color: #b7a17a;
+}

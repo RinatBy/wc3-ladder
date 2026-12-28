@@ -71,7 +71,7 @@ def mode_ladder(label, size, lane, events, histories, people):
     players.sort(key=lambda player: (-player['mmr'], -player['wins'], -player['xp'], player['name'].casefold()))
     for rank, player in enumerate(players, 1):
         player['rank'] = rank
-    retained = {match_id for player in players for match_id in player['recent_match_ids']}
+    retained = {match_id for identity in result['players'] for match_id, _ in player_matches[identity]}
     count = result['rated_matches']
     return dict(label=label, maps=[MAPS['lod']], players=players, recorded_matches=count,
                 completed_matches=count, rated_matches=count, rated_match_ids=result['match_ids'],
@@ -219,11 +219,13 @@ def export(sources,display_names=None,hero_catalog=None):
                 p.update(result['match_awards'].get(event_id,{}).get(p['name'].casefold(),{}))
             matches.append(match)
         matches.sort(key=lambda m:(m['date'],m['map_profile'],int(m['id'].rsplit('-',1)[1])),reverse=True)
-        retained=set()
+        player_matches = defaultdict(list)
+        for match in matches:
+            for row in match['players']:
+                player_matches[row['name'].casefold()].append(match['id'])
         for p in pool['players']:
-            p['recent_match_ids']=[m['id'] for m in matches if any(r['name'].casefold()==p['name'].casefold() for r in m['players'])][:10]
-            retained.update(p['recent_match_ids'])
-        pool['matches']=[m for m in matches if m['id'] in retained]
+            p['recent_match_ids'] = player_matches[p['name'].casefold()][:10]
+        pool['matches'] = [match for match in matches if match['players']]
     for key, label, size, lane in MODE_LADDERS:
         pools[key] = mode_ladder(label, size, lane, events['lod'], histories['lod'], people['lod'])
     return dict(schema_version=1,status='active',rating_status='active',rating_version=1,pools=pools)
