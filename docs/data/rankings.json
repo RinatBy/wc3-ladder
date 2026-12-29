@@ -2842,7 +2842,7 @@
           "mmr": 1022,
           "wins": 3,
           "losses": 2,
-          "appearances": 58,
+          "appearances": 59,
           "result_games": 5,
           "rated_games": 5,
           "all_wins": 31,
@@ -18759,7 +18759,7 @@
           ]
         }
       ],
-      "recorded_matches": 89,
+      "recorded_matches": 90,
       "completed_matches": 73,
       "rated_matches": 6,
       "rated_match_ids": [
@@ -18841,7 +18841,7 @@
           "mmr": 1269,
           "wins": 34,
           "losses": 15,
-          "appearances": 73,
+          "appearances": 74,
           "result_games": 49,
           "rated_games": 49,
           "all_wins": 35,
@@ -36873,7 +36873,7 @@
           ]
         }
       ],
-      "recorded_matches": 105,
+      "recorded_matches": 106,
       "completed_matches": 79,
       "rated_matches": 75,
       "rated_match_ids": [
