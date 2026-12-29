@@ -86,6 +86,18 @@
   color: #fff1a0;
 }
 
+.live-directory {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.live-directory h2 { font-size: 16px; }
+.live-directory p { font-weight: normal; }
+.live-match { padding: 12px 0; border-top: 1px solid #554632; overflow-wrap: anywhere; }
+.live-match h3, .live-match p { margin: 0 0 6px; }
+.live-roster { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.live-roster h4 { margin: 0; color: #f7f1dc; }
+.live-roster ul { margin: 4px 0 0; padding-left: 16px; }
+
 .inventory-slots{display:flex;justify-content:center;gap:3px}
 .inventory-slot{box-sizing:content-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border:1px solid #655746;background-color:#090909;background-repeat:no-repeat;background-size:512px auto;color:#aa9b80;font:bold 16px Arial,sans-serif}
 .match-inventory{width:219px;min-width:219px}
