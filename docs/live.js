@@ -2,8 +2,10 @@
   const status = document.getElementById('live-status');
   const matches = document.getElementById('live-matches');
   const colours = [
-    'красный', 'синий', 'бирюзовый', 'фиолетовый', 'жёлтый', 'оранжевый',
-    'зелёный', 'розовый', 'серый', 'голубой', 'тёмно-зелёный', 'коричневый',
+    ['красный', '#ff0303'], ['синий', '#0042ff'], ['бирюзовый', '#1ce6b9'],
+    ['фиолетовый', '#540081'], ['жёлтый', '#ffff01'], ['оранжевый', '#fe8a0e'],
+    ['зелёный', '#20c000'], ['розовый', '#e55bb0'], ['серый', '#959697'],
+    ['голубой', '#7ebff1'], ['тёмно-зелёный', '#106246'], ['коричневый', '#4e2a04'],
   ];
   const sections = [
     ['Свет', member => member.role === 'player' && member.team === 0],
@@ -24,12 +26,34 @@
       }
     }
   }
+  const portraits = fetch('/data/live-heroes.json', {signal: AbortSignal.timeout(4000)})
+    .then(response => response.ok ? response.json() : {})
+    .catch(() => ({}));
+  let previousMatches;
 
   function showMessage(message) {
     if (status.textContent !== message) status.textContent = message;
   }
 
-  function card(match) {
+  function heroPortrait(profile, code, catalogue) {
+    const [name, path] = catalogue[profile]?.[code] ?? [heroNames.get(`${profile}:${code}`) ?? code];
+    const label = document.createElement('span');
+    label.textContent = name;
+    if (!path) return label;
+
+    const portrait = document.createElement('img');
+    portrait.className = 'live-hero-portrait';
+    portrait.src = '/' + path;
+    portrait.alt = name;
+    portrait.title = name;
+    portrait.width = 26;
+    portrait.height = 26;
+    portrait.decoding = 'async';
+    portrait.addEventListener('error', () => portrait.replaceWith(label), {once: true});
+    return portrait;
+  }
+
+  function card(match, catalogue) {
     const article = document.createElement('article');
     article.className = 'live-match';
     const title = document.createElement('h3');
@@ -41,6 +65,7 @@
     info.textContent = details.join(' · ');
     const roster = document.createElement('div');
     roster.className = 'live-roster';
+    const profile = match.id.split('-', 1)[0];
     for (const [label, includes] of sections) {
       const members = match.members.filter(includes);
       if (!members.length) continue;
@@ -50,14 +75,20 @@
       const list = document.createElement('ul');
       for (const member of members) {
         const row = document.createElement('li');
-        const player = [member.name];
-        if (member.slot) player.push(`слот ${member.slot}`);
-        if (colours[member.colour]) player.push(colours[member.colour]);
-        if (member.hero) {
-          const profile = match.id.split('-', 1)[0];
-          player.push(heroNames.get(`${profile}:${member.hero}`) ?? `код героя ${member.hero}`);
+        const colour = colours[member.colour];
+        if (colour) {
+          const swatch = document.createElement('span');
+          swatch.className = 'live-player-colour';
+          swatch.style.backgroundColor = colour[1];
+          swatch.title = colour[0];
+          swatch.setAttribute('role', 'img');
+          swatch.setAttribute('aria-label', `Цвет игрока: ${colour[0]}`);
+          row.append(swatch);
         }
-        row.textContent = player.join(' · ');
+        const nick = document.createElement('span');
+        nick.textContent = member.name;
+        row.append(nick);
+        if (member.hero) row.append(heroPortrait(profile, member.hero, catalogue));
         list.append(row);
       }
       group.append(heading, list);
@@ -69,20 +100,28 @@
 
   async function refresh() {
     try {
-      const response = await fetch('https://maps.wc3.uplay2.ru/api/ranked/live', {
-        cache: 'no-store',
-        credentials: 'omit',
-        signal: AbortSignal.timeout(6000),
-      });
+      const [response, catalogue] = await Promise.all([
+        fetch('https://maps.wc3.uplay2.ru/api/ranked/live', {
+          cache: 'no-store',
+          credentials: 'omit',
+          signal: AbortSignal.timeout(6000),
+        }),
+        portraits,
+      ]);
       if (!response.ok) throw new Error('Live matches unavailable');
       const data = await response.json();
-      matches.replaceChildren(...data.matches.map(card));
+      const currentMatches = JSON.stringify(data.matches);
+      if (currentMatches !== previousMatches) {
+        matches.replaceChildren(...data.matches.map(match => card(match, catalogue)));
+        previousMatches = currentMatches;
+      }
       if (data.matches.length) {
         showMessage(data.state === 'partial' ? 'Доступны данные от части рейтинговых ботов.' : '');
       } else {
         showMessage('Сейчас никто не играет');
       }
     } catch {
+      previousMatches = undefined;
       matches.replaceChildren();
       showMessage('Данные о текущих матчах недоступны.');
     } finally {
