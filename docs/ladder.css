@@ -100,6 +100,7 @@
 .live-roster li { display: flex; align-items: center; gap: 7px; min-height: 28px; }
 .live-player-colour { flex: 0 0 13px; width: 13px; height: 13px; border: 1px solid #86795f; }
 .live-hero-portrait { flex: 0 0 26px; width: 26px; height: 26px; object-fit: cover; border: 1px solid #655746; }
+.live-hero-level { min-width: 16px; padding: 1px 3px; border: 1px solid #655746; color: #e8c974; text-align: center; font-variant-numeric: tabular-nums; }
 
 .inventory-slots{display:flex;justify-content:center;gap:3px}
 .inventory-slot{box-sizing:content-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border:1px solid #655746;background-color:#090909;background-repeat:no-repeat;background-size:512px auto;color:#aa9b80;font:bold 16px Arial,sans-serif}

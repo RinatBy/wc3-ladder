@@ -89,6 +89,13 @@
         nick.textContent = member.name;
         row.append(nick);
         if (member.hero) row.append(heroPortrait(profile, member.hero, catalogue));
+        if (member.hero && Number.isInteger(member.hero_level) && member.hero_level >= 1 && member.hero_level <= 25) {
+          const level = document.createElement('span');
+          level.className = 'live-hero-level';
+          level.textContent = member.hero_level;
+          level.title = `Уровень героя: ${member.hero_level}`;
+          row.append(level);
+        }
         list.append(row);
       }
       group.append(heading, list);
