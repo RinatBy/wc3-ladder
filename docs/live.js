@@ -80,8 +80,7 @@
       if (data.matches.length) {
         showMessage(data.state === 'partial' ? 'Доступны данные от части рейтинговых ботов.' : '');
       } else {
-        showMessage(data.state === 'partial' ? 'На подключённых ботах сейчас нет матчей.'
-          : 'Сейчас нет идущих матчей.');
+        showMessage('Сейчас никто не игрет');
       }
     } catch {
       matches.replaceChildren();
