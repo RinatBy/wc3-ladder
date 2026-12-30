@@ -80,7 +80,7 @@
       if (data.matches.length) {
         showMessage(data.state === 'partial' ? 'Доступны данные от части рейтинговых ботов.' : '');
       } else {
-        showMessage('Сейчас никто не игрет');
+        showMessage('Сейчас никто не играет');
       }
     } catch {
       matches.replaceChildren();
