@@ -1,0 +1,17 @@
+.ranked-profile:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.ranked-profile img {
+  border: 1px solid #6f6045;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+#ranked-profile-balance {
+  margin-top: 3px;
+  color: #dec080;
+}
