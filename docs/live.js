@@ -92,7 +92,7 @@
         if (member.hero && Number.isInteger(member.hero_level) && member.hero_level >= 1 && member.hero_level <= 25) {
           const level = document.createElement('span');
           level.className = 'live-hero-level';
-          level.textContent = member.hero_level;
+          level.textContent = `Ур.\u00a0${member.hero_level}`;
           level.title = `Уровень героя: ${member.hero_level}`;
           row.append(level);
         }
